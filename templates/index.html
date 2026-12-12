@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignBridge | Real-Time Cloud Sign Language Bridge</title>
+<meta name="description" content="SignBridge: Real-Time Cloud Sign Language Bridge. Hand signs to text and speech in English, Hindi and Telugu.">
+<meta name="application-name" content="SignBridge">
+<meta name="theme-color" content="#0A0A0A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SignBridge">
+<meta property="og:title" content="SignBridge">
+<meta property="og:description" content="Real-Time Cloud Sign Language Bridge">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<script>
+  var t; try { t = localStorage.getItem("theme"); } catch (e) {}
+  document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="top">
+  <span class="wordmark">SignBridge</span>
+  <span class="pill" id="status" data-state="wait" role="status"><i class="dot"></i><span id="statusText">CLOUD ENGINE: CONNECTING</span><span class="mono" id="statusMs"></span></span>
+  <span class="spacer"></span>
+  <select id="lang" aria-label="Output language">
+    <option value="en">English</option><option value="hi">हिन्दी</option><option value="te">తెలుగు</option>
+  </select>
+  <button id="themeBtn" class="btn icon" aria-label="Toggle light and dark theme"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500 19 19M19 5l-1.500 1.500M6.500 17.500 5 19"/></svg></button>
+  <button id="guideBtn" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h14v-4"/></svg><span class="wide">Sign Guide</span></button>
+</header>
+
+<main class="workspace">
+  <section class="card vision" aria-label="Live vision feed">
+    <div class="viewport" id="viewport">
+      <video id="video" playsinline muted></video>
+      <img id="still" alt="Test image sent to the cloud" hidden>
+      <div class="roi" id="roi" hidden><i></i><i></i><i></i><i></i></div>
+      <div class="hud">
+        <span class="live" id="live" hidden><i class="dot"></i>LIVE</span>
+        <span class="hud-sign"><strong id="hudSign">No sign</strong> <span class="mono" id="hudConf"></span></span>
+      </div>
+      <p class="notice" id="notice">Press Start Camera, or test a sample image below.</p>
+    </div>
+    <div class="hold" role="progressbar" aria-label="Hold to commit" aria-valuemin="0" aria-valuemax="100" id="holdBar"><i id="holdFill"></i></div>
+    <div class="controls">
+      <button id="camBtn" class="btn primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg><span id="camLabel">Start Camera</span></button>
+      <button id="mirrorBtn" class="btn" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z"/></svg> Mirror</button>
+      <button id="switchBtn" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h15l-4-4M21 16H6l4 4"/></svg> Front / Back</button>
+      <label class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg> Upload Image<input id="file" type="file" accept="image/*" hidden></label>
+      <select id="speed" aria-label="Capture speed">
+        <option value="3">Eco 3 FPS</option><option value="5" selected>Balanced 5 FPS</option><option value="8">Fast 8 FPS</option>
+      </select>
+    </div>
+    <div class="tuning">
+      <label>Confidence threshold <output class="mono" id="thresholdOut">75%</output>
+        <input id="threshold" type="range" min="60" max="95" value="75"></label>
+      <label>Lock <select id="lockMode"><option value="time">0.9 s hold</option><option value="frames">4 matching frames</option></select></label>
+      <label class="check"><input id="cooldown" type="checkbox" checked> Cooldown (no repeat until released)</label>
+    </div>
+    <details id="gallery">
+      <summary>Sample gallery: live cloud inference without a camera</summary>
+      <div class="samples" id="samples"></div>
+    </details>
+  </section>
+
+  <section class="card console" aria-label="SignBridge Translation Console">
+    <h1>SignBridge Translation Console</h1>
+    <div class="predict" aria-live="polite">
+      <p class="sign" id="sign">Waiting</p>
+      <p class="sub" id="signSub">No prediction yet</p>
+      <ol class="top3" id="top3"></ol>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="paneSentence" id="tabSentence">Sentence</button>
+      <button role="tab" aria-selected="false" aria-controls="paneBridge" id="tabBridge">Two-Way Bridge</button>
+    </div>
+
+    <div id="paneSentence" role="tabpanel">
+      <textarea id="transcript" rows="4" aria-label="Transcript" placeholder="Hold a sign steady to add it here."></textarea>
+      <div class="row">
+        <button class="btn primary" id="speakBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/></svg> Speak</button>
+        <button class="btn" id="spaceBtn">Space</button>
+        <button class="btn" id="backBtn">Backspace</button>
+        <button class="btn" id="undoBtn">Undo</button>
+        <button class="btn" id="clearBtn">Clear</button>
+        <button class="btn" id="copyBtn">Copy</button>
+        <button class="btn" id="exportBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg> Download Transcript (.txt)</button>
+      </div>
+      <label class="check"><input id="autoSpeak" type="checkbox" checked> Auto-Speak on Commit</label>
+    </div>
+
+    <div id="paneBridge" role="tabpanel" hidden>
+      <p class="reply-big" id="replyBig">Replies appear here in large text.</p>
+      <ul class="chat" id="chat"></ul>
+      <form class="row" id="replyForm">
+        <input id="reply" maxlength="300" aria-label="Type a reply" placeholder="Type a reply for the signer">
+        <button type="button" class="btn icon" id="micBtn" aria-label="Speak a reply" aria-pressed="false" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button class="btn primary">Send</button>
+      </form>
+    </div>
+
+    <dl class="telemetry mono">
+      <div><dt>Model</dt><dd>Cloud PyTorch CNN</dd></div>
+      <div><dt>Latency</dt><dd id="tLatency">-- ms</dd></div>
+      <div><dt>Inference</dt><dd id="tInference">-- ms</dd></div>
+      <div><dt>Confidence</dt><dd id="tConf">--%</dd></div>
+      <div><dt>Frames Processed</dt><dd id="tFrames">0</dd></div>
+    </dl>
+    <p class="keys"><kbd>Space</kbd> pause or resume <kbd>Enter</kbd> speak <kbd>Esc</kbd> clear</p>
+  </section>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="drawer-head"><h2 id="guideTitle">Sign Guide</h2><button class="btn icon" id="guideClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="sub">The deployed model recognizes these hand gestures only. Use one hand, inside the brackets, against a plain background.</p>
+  <ul id="guideList"></ul>
+</dialog>
+
+<footer>SignBridge &middot; Real-Time Cloud Sign Language Bridge</footer>
+<script src="/static/js/i18n.js"></script>
+<script src="/static/js/stability.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+services:
+  signbridge:
+    build: .
+    container_name: signbridge
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000

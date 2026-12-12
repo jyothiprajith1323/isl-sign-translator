@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "mkdir -p dist && cp -r static dist/ && cp templates/index.html dist/",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/health", "destination": "https://isl-sign-translator.onrender.com/health" },
+    { "source": "/api/:path*", "destination": "https://isl-sign-translator.onrender.com/api/:path*" },
+    { "source": "/predict_frame", "destination": "https://isl-sign-translator.onrender.com/predict_frame" },
+    { "source": "/predict_image", "destination": "https://isl-sign-translator.onrender.com/predict_image" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "SignBridge",
+  "short_name": "SignBridge",
+  "description": "Real-Time Cloud Sign Language Bridge",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [{ "src": "/static/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

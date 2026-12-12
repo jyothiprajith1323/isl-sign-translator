@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Large Raw Datasets (>100MB exceeds GitHub push limits)
+*.npz
+gesture_dataset.npz
+merged_dataset.npz
+dataset/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Build output
+dist/
+.vercel
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+.env*
