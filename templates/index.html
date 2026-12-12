@@ -33,12 +33,21 @@
   <button id="guideBtn" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h14v-4"/></svg><span class="wide">Sign Guide</span></button>
 </header>
 
+<nav class="modebar" aria-label="Recognition mode">
+  <div class="segmented" role="radiogroup" aria-label="Recognition mode" id="modes">
+    <button type="button" role="radio" aria-checked="true" data-mode="phrases">Phrases (22)</button>
+    <button type="button" role="radio" aria-checked="false" data-mode="numbers">Numbers (0&ndash;10)</button>
+    <button type="button" role="radio" aria-checked="false" data-mode="alphabet">Alphabet (12)</button>
+  </div>
+  <button type="button" class="btn" id="teachBtn" aria-expanded="false" aria-controls="teach">+ Teach Sign</button>
+</nav>
+
 <main class="workspace">
   <section class="card vision" aria-label="Live vision feed">
     <div class="viewport" id="viewport">
       <video id="video" playsinline muted></video>
       <img id="still" alt="Test image sent to the cloud" hidden>
-      <div class="roi" id="roi" hidden><i></i><i></i><i></i><i></i></div>
+      <canvas id="skeleton" aria-hidden="true"></canvas>
       <div class="hud">
         <span class="live" id="live" hidden><i class="dot"></i>LIVE</span>
         <span class="hud-sign"><strong id="hudSign">No sign</strong> <span class="mono" id="hudConf"></span></span>
@@ -49,6 +58,7 @@
     <div class="controls">
       <button id="camBtn" class="btn primary"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg><span id="camLabel">Start Camera</span></button>
       <button id="mirrorBtn" class="btn" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l-5 5 5 5zM16 7l5 5-5 5z"/></svg> Mirror</button>
+      <button id="skelBtn" class="btn" aria-pressed="true">Skeleton On</button>
       <button id="switchBtn" class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h15l-4-4M21 16H6l4 4"/></svg> Front / Back</button>
       <label class="btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg> Upload Image<input id="file" type="file" accept="image/*" hidden></label>
       <select id="speed" aria-label="Capture speed">
@@ -56,11 +66,19 @@
       </select>
     </div>
     <div class="tuning">
-      <label>Confidence threshold <output class="mono" id="thresholdOut">75%</output>
-        <input id="threshold" type="range" min="60" max="95" value="75"></label>
+      <label>Confidence threshold <output class="mono" id="thresholdOut">60%</output>
+        <input id="threshold" type="range" min="50" max="95" value="60"></label>
       <label>Lock <select id="lockMode"><option value="time">0.9 s hold</option><option value="frames">4 matching frames</option></select></label>
       <label class="check"><input id="cooldown" type="checkbox" checked> Cooldown (no repeat until released)</label>
     </div>
+    <section id="teach" class="teach" aria-label="Teach a custom sign" hidden>
+      <form class="row" id="teachForm">
+        <input id="teachName" maxlength="60" required aria-label="Phrase for the new sign" placeholder="Phrase, e.g. Welcome Judges">
+        <button class="btn primary" id="recordBtn">Record Pose (Hold 1s)</button>
+      </form>
+      <p class="sub" id="teachStatus" aria-live="polite">Start the camera, type a phrase, then hold one hand still. Works in Phrases mode and is saved in this browser.</p>
+      <ul id="customList"></ul>
+    </section>
     <details id="gallery">
       <summary>Sample gallery: live cloud inference without a camera</summary>
       <div class="samples" id="samples"></div>
@@ -105,7 +123,7 @@
     </div>
 
     <dl class="telemetry mono">
-      <div><dt>Model</dt><dd>Cloud PyTorch CNN</dd></div>
+      <div><dt>Model</dt><dd>MediaPipe Cloud 21-Keypoint Engine</dd></div>
       <div><dt>Latency</dt><dd id="tLatency">-- ms</dd></div>
       <div><dt>Inference</dt><dd id="tInference">-- ms</dd></div>
       <div><dt>Confidence</dt><dd id="tConf">--%</dd></div>
@@ -117,12 +135,12 @@
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="drawer-head"><h2 id="guideTitle">Sign Guide</h2><button class="btn icon" id="guideClose" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <p class="sub">The deployed model recognizes these hand gestures only. Use one hand, inside the brackets, against a plain background.</p>
+  <p class="sub">Show your hand clearly to the camera. Two-hand signs need both hands in view.</p>
+  <div class="tabs" role="tablist" id="guideTabs"></div>
   <ul id="guideList"></ul>
 </dialog>
 
 <footer>SignBridge &middot; Real-Time Cloud Sign Language Bridge</footer>
-<script src="/static/js/i18n.js"></script>
 <script src="/static/js/stability.js"></script>
 <script src="/static/js/app.js"></script>
 </body>

@@ -1,0 +1,4 @@
+models/gesture_recognizer.task is Google's MediaPipe Gesture Recognizer model, and
+static/samples/{Thumb_Up,Thumb_Down,Victory,Pointing_Up}.jpg are MediaPipe's
+published example images. MediaPipe is Copyright Google LLC, licensed under the
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
