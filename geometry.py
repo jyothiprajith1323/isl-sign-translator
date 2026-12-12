@@ -166,7 +166,7 @@ def letter(world):
     touch = pinch(world)
     others_straight = middle and ring and pinky and min(straight["middle"], straight["ring"], straight["pinky"]) > 0.9
 
-    if touch < 0.35 and others_straight:
+    if touch < 0.5 and others_straight:  # same real-hand tolerance as Okay
         return "F"
     if straight["index"] > 0.9 and index and not (middle or ring or pinky) \
             and math.dist(world[4], world[12]) / palm < 0.45:

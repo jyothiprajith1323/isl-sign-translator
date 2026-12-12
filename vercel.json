@@ -6,6 +6,7 @@
   "rewrites": [
     { "source": "/health", "destination": "https://isl-sign-translator.onrender.com/health" },
     { "source": "/api/:path*", "destination": "https://isl-sign-translator.onrender.com/api/:path*" },
+    { "source": "/predict", "destination": "https://isl-sign-translator.onrender.com/predict" },
     { "source": "/predict_frame", "destination": "https://isl-sign-translator.onrender.com/predict_frame" },
     { "source": "/predict_image", "destination": "https://isl-sign-translator.onrender.com/predict_image" }
   ]

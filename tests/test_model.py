@@ -192,6 +192,12 @@ def test_sample_photo(client, sign):
     assert data["top_k"][0]["gesture"] == sign
 
 
+def test_real_ok_photo_reads_as_f_in_alphabet_mode(client):
+    with open("static/samples/Okay.png", "rb") as photo:
+        data = client.post("/predict_image", data={"image": (photo, "x.png"), "mode": "alphabet"}).get_json()
+    assert data["gesture"] == "Letter_F"
+
+
 def test_decode_keeps_aspect_ratio_and_exif_rotation():
     assert recognizer.decode(png(np.zeros((1280, 720, 3)))).shape == (640, 360, 3)
     buffer = io.BytesIO()
