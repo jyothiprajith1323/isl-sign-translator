@@ -117,7 +117,11 @@ def preprocess_image(img: np.ndarray) -> torch.Tensor:
         gray = img
 
     resized = cv2.resize(gray, (64, 64), interpolation=cv2.INTER_AREA)
-    normalized = resized.astype(np.float32) / 255.0
+    # Match the brightness and contrast of the training images (mean 139, std 36).
+    # Without this, dim webcam frames are all classified as Thumbs Up.
+    pixels = resized.astype(np.float32)
+    pixels = (pixels - pixels.mean()) / max(float(pixels.std()), 1.0) * 36.0 + 139.0
+    normalized = np.clip(pixels, 0, 255).astype(np.float32) / 255.0
     tensor = torch.tensor(normalized).unsqueeze(0).unsqueeze(0)  # (1, 1, 64, 64)
     return tensor
 

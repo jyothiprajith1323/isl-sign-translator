@@ -93,3 +93,13 @@ def test_predict_sample_image(client, label):
 def test_predict_image_rejects_junk(client):
     data = {"image": (io.BytesIO(b"<script>"), "x.html")}
     assert client.post("/predict_image", data=data).status_code == 400
+
+
+@pytest.mark.parametrize("light", [0.3, 0.5, 1.5])
+def test_lighting_does_not_change_the_prediction(light):
+    """Dim webcam frames used to collapse to Thumbs Up for every sign."""
+    samples = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "samples")
+    for label in GESTURE_CLASSES:
+        img = cv2.imread(os.path.join(samples, f"{gesture_key(label)}.png"), cv2.IMREAD_GRAYSCALE)
+        lit = np.clip(img * light, 0, 255).astype(np.uint8)
+        assert predict_tensor(preprocess_image(lit))["gesture"] == label
